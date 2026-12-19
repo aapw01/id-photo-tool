@@ -13,6 +13,7 @@ import { ScannerShellLazy } from '@/features/scanner/components/scanner-shell-la
 import { DOC_SPECS, groupDocSpecs } from '@/features/scanner/lib/doc-specs'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
+import { ClientMessages } from '@/i18n/client-messages'
 import { routing } from '@/i18n/routing'
 import { breadcrumbItemsToJsonLd, getBreadcrumbItems } from '@/lib/seo/breadcrumbs'
 import { faqSchema, itemListSchema, webApplicationSchema, webPageSchema } from '@/lib/seo/jsonld'
@@ -122,7 +123,9 @@ export default async function ScannerPage({ params }: ScannerPageProps) {
           {/* See `scanner-shell-lazy.tsx` for why this is mounted via
               `dynamic({ ssr: false })` — same rationale as Studio. */}
           <Suspense fallback={null}>
-            <ScannerShellLazy />
+            <ClientMessages namespaces={['Scanner']}>
+              <ScannerShellLazy />
+            </ClientMessages>
           </Suspense>
         </section>
 

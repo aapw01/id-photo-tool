@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useCropStore, __resetCropStoreForTesting } from '@/features/crop/spec-store'
@@ -47,6 +47,7 @@ vi.mock('@/features/crop/use-crop-flow', () => ({
 
 vi.mock('@/features/segmentation/use-segmentation', () => ({
   useSegmentation: () => ({
+    warmup: vi.fn().mockResolvedValue(undefined),
     segment: mocks.segment,
     state: 'idle',
     error: mocks.segmentationError,
@@ -58,7 +59,9 @@ vi.mock('@/features/segmentation/segmentation-feedback', () => ({
 }))
 
 vi.mock('@/features/background/background-panel', () => ({
-  BackgroundPanel: () => <div data-testid="background-panel" />,
+  BackgroundPanel: ({ onStartSegmentation }: { onStartSegmentation: () => void }) => (
+    <button onClick={onStartSegmentation}>Start cut-out</button>
+  ),
 }))
 
 vi.mock('@/features/background/export-panel', () => ({
@@ -162,6 +165,24 @@ describe('StudioWorkspace export fallback', () => {
 })
 
 describe('StudioWorkspace photo replacement', () => {
+  it('ignores a cut-out that finishes after a different photo is loaded', async () => {
+    stagePhoto()
+    const pending = Promise.withResolvers<{ mask: ImageData; foreground: ImageData }>()
+    mocks.segment.mockReturnValueOnce(pending.promise)
+    render(<StudioWorkspace />)
+    fireEvent.click(screen.getByRole('button', { name: 'Start cut-out' }))
+    await waitFor(() => expect(mocks.segment).toHaveBeenCalledOnce())
+
+    await act(async () => {
+      await useStudioStore.getState().setFile(new File(['new'], 'new.png', { type: 'image/png' }))
+      pending.resolve({ mask: makeImageData(), foreground: makeImageData() })
+    })
+
+    expect(useStudioStore.getState().mask).toBeNull()
+    expect(useStudioStore.getState().foreground).toBeNull()
+    expect(useStudioStore.getState().lastInference).toBeNull()
+  })
+
   it('keeps the current Studio photo visible when replace is clicked', async () => {
     const { bitmap } = stagePhoto()
     const inputClick = vi

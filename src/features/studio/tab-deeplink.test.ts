@@ -1,6 +1,32 @@
-import { describe, expect, it } from 'vitest'
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { parseTabParam } from './tab-deeplink'
+import { useStudioTabStore } from './studio-tab-store'
+import { parseTabParam, useTabDeeplink } from './tab-deeplink'
+
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}))
+
+describe('useTabDeeplink', () => {
+  afterEach(() => {
+    useStudioTabStore.getState().resetVisited()
+    window.history.replaceState(null, '', '/')
+  })
+
+  it('syncs tabs locally and preserves the deep link, other params and fragment', () => {
+    window.history.replaceState(null, '', '/en/studio?spec=us-visa&tab=size#editor')
+    const length = window.history.length
+    const { unmount } = renderHook(useTabDeeplink)
+    expect(useStudioTabStore.getState().tab).toBe('size')
+    expect(window.location.search).toBe('?spec=us-visa&tab=size')
+    act(() => useStudioTabStore.getState().setTab('layout'))
+    expect(window.location.search).toBe('?spec=us-visa&tab=layout')
+    expect(window.location.hash).toBe('#editor')
+    expect(window.history.length).toBe(length)
+    unmount()
+  })
+})
 
 describe('parseTabParam', () => {
   it('accepts each known tab id', () => {

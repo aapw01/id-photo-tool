@@ -6,9 +6,9 @@ import { notFound } from 'next/navigation'
 
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { SegmentationPrewarm } from '@/features/segmentation/segmentation-prewarm'
 import { StudioWorkspaceLazy } from '@/features/studio/studio-workspace-lazy'
 import type { Locale } from '@/i18n/routing'
+import { ClientMessages } from '@/i18n/client-messages'
 import { routing } from '@/i18n/routing'
 import { buildMetadata } from '@/lib/seo/metadata'
 
@@ -56,12 +56,6 @@ export default async function StudioPage({ params }: StudioPageProps) {
             </p>
           </header>
 
-          {/* Mounting the prewarm here (rather than the home page)
-              scopes it to actual cut-out intent: the user has navigated
-              to /studio, but we still only fire on hover / focus of
-              [data-warmup-segmentation] or once the user visits the
-              background tab — no idle download on a crop-only flow. */}
-          <SegmentationPrewarm />
           {/* StudioWorkspace is heavy and pure-client (every interaction
               hits canvas), so we render it via a `dynamic({ ssr: false })`
               wrapper. This keeps the Worker's per-request CPU budget
@@ -71,7 +65,20 @@ export default async function StudioPage({ params }: StudioPageProps) {
               Suspense boundary is still needed for the deeplink hook
               inside StudioWorkspace once it mounts on the client. */}
           <Suspense fallback={null}>
-            <StudioWorkspaceLazy />
+            <ClientMessages
+              namespaces={[
+                'Home',
+                'Studio',
+                'Background',
+                'Crop',
+                'Export',
+                'Paper',
+                'Layout',
+                'Segmentation',
+              ]}
+            >
+              <StudioWorkspaceLazy />
+            </ClientMessages>
           </Suspense>
         </section>
 

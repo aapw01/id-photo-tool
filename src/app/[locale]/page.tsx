@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { UploadDropzone } from '@/components/upload-dropzone'
 import { hasLocale } from 'next-intl'
 import type { Locale } from '@/i18n/routing'
+import { ClientMessages } from '@/i18n/client-messages'
 import { routing } from '@/i18n/routing'
 import { faqSchema, webApplicationSchema, webSiteSchema } from '@/lib/seo/jsonld'
 import { buildMetadata, normalizeKeywords } from '@/lib/seo/metadata'
@@ -100,7 +101,9 @@ export default async function HomePage({ params }: HomePageProps) {
           </div>
 
           <div className="mx-auto mt-12 max-w-2xl">
-            <UploadDropzone analyticsSurface="home" />
+            <ClientMessages namespaces={['Home']}>
+              <UploadDropzone analyticsSurface="home" />
+            </ClientMessages>
             <p className="mt-4 text-center text-sm text-[var(--color-text-weak)]">{t('ctaHint')}</p>
           </div>
         </section>

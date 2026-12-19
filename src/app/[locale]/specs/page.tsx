@@ -10,6 +10,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { SpecManagerShellLazy } from '@/features/spec-manager/spec-manager-shell-lazy'
 import type { Locale } from '@/i18n/routing'
+import { ClientMessages } from '@/i18n/client-messages'
 import { routing } from '@/i18n/routing'
 import { breadcrumbItemsToJsonLd, getBreadcrumbItems } from '@/lib/seo/breadcrumbs'
 import { buildMetadata } from '@/lib/seo/metadata'
@@ -66,7 +67,9 @@ export default async function SpecsPage({ params }: SpecsPageProps) {
 
           {/* Lazy + ssr:false to keep cold-start CPU under Cloudflare
               Workers' 10 ms free-tier budget. See spec-manager-shell-lazy. */}
-          <SpecManagerShellLazy />
+          <ClientMessages namespaces={['SpecManager']}>
+            <SpecManagerShellLazy />
+          </ClientMessages>
         </section>
       </main>
       <SiteFooter />

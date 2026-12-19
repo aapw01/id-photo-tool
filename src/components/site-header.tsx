@@ -48,7 +48,6 @@ export function SiteHeader() {
           <LanguageSwitcher />
           <Link
             href="/studio"
-            data-warmup-segmentation
             aria-label={tCommon('openStudio')}
             className="ml-2 inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-primary)] px-3 text-sm font-medium text-white shadow-[var(--shadow-sm)] hover:bg-[var(--color-primary-dk)] sm:px-4"
           >

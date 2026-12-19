@@ -5,6 +5,7 @@ import { SITE_URL } from '@/lib/seo/site-config'
 
 vi.mock('next-intl', () => ({
   hasLocale: (locales: readonly string[], locale: string) => locales.includes(locale),
+  useMessages: () => ({ Common: {}, Nav: {}, LanguageSwitcher: {}, Errors: {} }),
   NextIntlClientProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 

@@ -84,6 +84,7 @@ export default function RootNotFound() {
           </p>
           <Link
             href={fallbackHref}
+            prefetch={false}
             style={{
               display: 'inline-block',
               padding: '10px 20px',
@@ -111,7 +112,11 @@ export default function RootNotFound() {
           >
             {SUPPORTED_LOCALES.map((locale) => (
               <li key={locale}>
-                <Link href={`/${locale}`} style={{ color: '#57534e', textDecoration: 'underline' }}>
+                <Link
+                  href={`/${locale}`}
+                  prefetch={false}
+                  style={{ color: '#57534e', textDecoration: 'underline' }}
+                >
                   /{locale}
                 </Link>
               </li>

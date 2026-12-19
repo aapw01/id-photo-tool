@@ -21,7 +21,7 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 
 import { messageKey } from './errors'
-import { useSegmentation } from './use-segmentation'
+import type { UseSegmentation } from './use-segmentation'
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -29,8 +29,9 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-export function SegmentationFeedback() {
-  const { state, progress, error, backend } = useSegmentation()
+type FeedbackProps = Pick<UseSegmentation, 'state' | 'progress' | 'error' | 'backend'>
+
+export function SegmentationFeedback({ state, progress, error, backend }: FeedbackProps) {
   const tStates = useTranslations('Segmentation.states')
   const tProgress = useTranslations('Segmentation.progress')
   const tBackend = useTranslations('Segmentation.backend')
@@ -56,7 +57,7 @@ export function SegmentationFeedback() {
   let label: string
   let pct: number | null = null
   if (state === 'loading-model') {
-    if (progress?.phase === 'download' && progress.loaded && progress.total) {
+    if (progress?.phase === 'download' && progress.loaded !== undefined && progress.total) {
       label = tProgress('download', {
         loaded: formatBytes(progress.loaded),
         total: formatBytes(progress.total),
@@ -73,7 +74,7 @@ export function SegmentationFeedback() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed bottom-6 left-1/2 z-30 w-80 max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-md)]"
+      className="pointer-events-none fixed bottom-6 left-1/2 z-60 w-80 max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-md)]"
     >
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-[var(--color-text)]">

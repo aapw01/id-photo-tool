@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { QuickTools } from '@/features/quick-tools/quick-tools'
 import type { Locale } from '@/i18n/routing'
+import { ClientMessages } from '@/i18n/client-messages'
 import { routing } from '@/i18n/routing'
 import { breadcrumbItemsToJsonLd, getBreadcrumbItems } from '@/lib/seo/breadcrumbs'
 import { buildMetadata } from '@/lib/seo/metadata'
@@ -73,7 +74,9 @@ export default async function QuickToolsPage({ params }: PageProps) {
             </p>
           </header>
 
-          <QuickTools />
+          <ClientMessages namespaces={['Home', 'QuickTools']}>
+            <QuickTools />
+          </ClientMessages>
 
           <section className="mt-14 max-w-3xl" aria-labelledby="quick-tools-note">
             <h2

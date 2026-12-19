@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
   // engines treat slash + no-slash as separate URLs, so we'd lose
   // half our link-equity if this drifted.
   trailingSlash: false,
+  async headers() {
+    return ['/favicon.ico', '/icon.png', '/apple-icon.png'].map((source) => ({
+      source,
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
+    }))
+  },
 }
 
 export default withBundleAnalyzer(withNextIntl(nextConfig))
