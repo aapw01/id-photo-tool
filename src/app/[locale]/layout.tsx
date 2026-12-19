@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation'
 import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { fontMono, fontSans } from '@/lib/fonts'
 import { JsonLd } from '@/components/jsonld'
 import { ClientMessages } from '@/i18n/client-messages'
 import { isRtlLocale, routing } from '@/i18n/routing'
@@ -85,11 +84,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const dir = isRtlLocale(locale as Locale) ? 'rtl' : 'ltr'
 
   return (
-    <html
-      lang={locale}
-      dir={dir}
-      className={`${fontSans.variable} ${fontMono.variable} h-full antialiased`}
-    >
+    <html lang={locale} dir={dir} className="h-full antialiased">
       <body className="flex min-h-full flex-col">
         <ClientMessages namespaces={['Common', 'Nav', 'LanguageSwitcher', 'Errors']}>
           {children}

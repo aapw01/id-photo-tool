@@ -34,11 +34,6 @@ vi.mock('@vercel/speed-insights/next', () => ({
   SpeedInsights: () => null,
 }))
 
-vi.mock('@/lib/fonts', () => ({
-  fontSans: { variable: '--font-sans' },
-  fontMono: { variable: '--font-mono' },
-}))
-
 vi.mock('@/components/ui/sonner', () => ({
   Toaster: () => null,
 }))
