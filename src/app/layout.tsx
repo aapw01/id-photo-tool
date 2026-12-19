@@ -1,3 +1,5 @@
+import '@fontsource-variable/inter'
+import '@fontsource-variable/jetbrains-mono'
 import './globals.css'
 
 // Root layout is a pass-through; locale-aware <html>/<body> live in `[locale]/layout.tsx`,

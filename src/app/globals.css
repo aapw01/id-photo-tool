@@ -36,10 +36,10 @@
 
   /* ---------- Typography ---------- */
   --font-sans:
-    var(--font-app-sans), 'PingFang SC', 'PingFang TC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Inter Variable', 'PingFang SC', 'PingFang TC', 'Hiragino Sans GB', 'Microsoft YaHei',
     'Noto Sans SC', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
   --font-mono:
-    var(--font-app-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
+    'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
     monospace;
 
   /* font-size + line-height pairs */

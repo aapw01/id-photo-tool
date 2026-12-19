@@ -1,28 +1,25 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
-import { hasLocale, NextIntlClientProvider } from 'next-intl'
+import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { fontMono, fontSans } from '@/lib/fonts'
 import { JsonLd } from '@/components/jsonld'
+import { ClientMessages } from '@/i18n/client-messages'
 import { isRtlLocale, routing } from '@/i18n/routing'
 import type { Locale } from '@/i18n/routing'
 import { Toaster } from '@/components/ui/sonner'
 import { organizationSchema } from '@/lib/seo/jsonld'
 import { BRAND_PRIMARY_HEX, SITE_NAME_FULL, SITE_URL } from '@/lib/seo/site-config'
+import { VercelAnalytics } from '@/components/vercel-analytics'
 import { GoogleAnalytics } from '@/components/google-analytics'
 
-/**
- * `process.env.VERCEL` is statically inlined to `"1"` at build time on
- * Vercel and remains `undefined` everywhere else (local dev, CF Workers
- * via @opennextjs/cloudflare). This lets us render `<Analytics />` —
- * which inlines a `<script src="https://va.vercel-scripts.com/...">`
- * via next/script — only on the Vercel deployment, so the CF deploy
- * doesn't ship a useless dead script to its users.
- */
+// The analytics scripts are only served on Vercel deployments.
 const ON_VERCEL = process.env.VERCEL === '1'
+const sampleRate = Number(process.env.PIXFIT_WEB_ANALYTICS_SAMPLE_RATE?.trim() || '1')
+const ANALYTICS_SAMPLE_RATE = sampleRate >= 0 && sampleRate <= 1 ? sampleRate : 1
 const ADSENSE_CLIENT_ID = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || 'ca-pub-3623293518183352'
+
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -87,21 +84,17 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const dir = isRtlLocale(locale as Locale) ? 'rtl' : 'ltr'
 
   return (
-    <html
-      lang={locale}
-      dir={dir}
-      className={`${fontSans.variable} ${fontMono.variable} h-full antialiased`}
-    >
+    <html lang={locale} dir={dir} className="h-full antialiased">
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>
+        <ClientMessages namespaces={['Common', 'Nav', 'LanguageSwitcher', 'Errors']}>
           {children}
           <Toaster position="top-right" richColors closeButton />
-        </NextIntlClientProvider>
+        </ClientMessages>
         <JsonLd data={organization} />
         {ON_VERCEL && (
           <>
-            <Analytics />
-            <SpeedInsights />
+            <VercelAnalytics sampleRate={ANALYTICS_SAMPLE_RATE} />
+            <SpeedInsights sampleRate={0.1} />
           </>
         )}
         <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />

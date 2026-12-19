@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 
 import { useStudioTabStore, type StudioTab } from './studio-tab-store'
 
@@ -19,45 +19,22 @@ export function parseTabParam(raw: string | null | undefined): StudioTab | null 
   return (VALID_TABS as readonly string[]).includes(trimmed) ? (trimmed as StudioTab) : null
 }
 
-/**
- * Hook: keeps the `?tab=` search-param in sync with the studio-tab
- * store.
- *
- * Behaviour:
- *
- *   - On mount (client hydration), if `?tab=` is a valid tab, set the
- *     store to that tab. Otherwise leave the store at its default.
- *   - On every subsequent store change, push the new value to the
- *     URL via `router.replace` so the URL is shareable but the
- *     browser back button still returns to the prior page (not the
- *     prior tab).
- *
- * SSR-safe: the effects only run on the client.
- */
+/** Keep shareable tab URLs in sync without fetching the static Studio page again. */
 export function useTabDeeplink() {
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
+  const rawTab = useSearchParams().get('tab')
   const tab = useStudioTabStore((s) => s.tab)
   const setTab = useStudioTabStore((s) => s.setTab)
-  const hydratedRef = useRef(false)
 
   useEffect(() => {
-    if (hydratedRef.current) return
-    hydratedRef.current = true
-    const parsed = parseTabParam(searchParams.get('tab'))
-    if (parsed && parsed !== useStudioTabStore.getState().tab) {
-      setTab(parsed)
-    }
-  }, [searchParams, setTab])
+    const parsed = parseTabParam(rawTab)
+    if (parsed && parsed !== useStudioTabStore.getState().tab) setTab(parsed)
+  }, [rawTab, setTab])
 
   useEffect(() => {
-    if (!hydratedRef.current) return
-    const current = searchParams.get('tab')
-    if (current === tab) return
-    const next = new URLSearchParams(searchParams.toString())
-    next.set('tab', tab)
-    const qs = next.toString()
-    router.replace(`${pathname}${qs ? `?${qs}` : ''}`, { scroll: false })
-  }, [tab, pathname, router, searchParams])
+    // A new deep link may have just changed the store in the previous effect.
+    if (tab !== useStudioTabStore.getState().tab || rawTab === tab) return
+    const url = new URL(window.location.href)
+    url.searchParams.set('tab', tab)
+    window.history.replaceState(null, '', url)
+  }, [rawTab, tab])
 }

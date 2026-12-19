@@ -15,8 +15,7 @@
  *                     ExportPanel; size/layout panels are M4/M6)
  *       Footer      — SegmentationFeedback (progress strip + toasts)
  *
- * The store automatically kicks off segmentation when a bitmap is
- * staged without a mask; subsequent runs are explicit (Retry).
+ * Segmentation starts when the user requests a cut-out.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -96,7 +95,7 @@ export function StudioWorkspace() {
     }
   }, [specsHydrated, rehydrateSpecs])
 
-  const { segment, state } = useSegmentation()
+  const { warmup, segment, state, progress, error, backend } = useSegmentation()
 
   const [showCompare, setShowCompare] = useState(false)
 
@@ -148,23 +147,31 @@ export function StudioWorkspace() {
   }, [])
 
   const runSegmentation = useCallback(async () => {
-    const currentFile = useStudioStore.getState().file
-    if (!currentFile) return
+    const { file: currentFile, bitmap: source } = useStudioStore.getState()
+    if (!currentFile || !source) return
     try {
+      // The user can replace the photo during model download, decode or inference.
+      await warmup()
+      if (useStudioStore.getState().bitmap !== source) return
       // ImageBitmap is transferable and gets detached on postMessage,
       // so always hand the worker a freshly decoded copy. The studio
       // store's bitmap stays alive for preview.
       const fresh = await createImageBitmap(currentFile, { imageOrientation: 'from-image' })
+      if (useStudioStore.getState().bitmap !== source) {
+        fresh.close()
+        return
+      }
       // Ask the worker to also produce the decontaminated foreground so
       // the export pipeline can skip ~200-400 ms of alpha-matte + spill
       // suppression on the main thread (M5 P2-2).
       const result = await segment(fresh, { withForeground: true })
+      if (useStudioStore.getState().bitmap !== source) return
       setMask(result.mask, result)
       trackEvent('cutout_succeeded', { backend: result.backend })
     } catch {
       // SegmentationFeedback handles surfacing the error via toast.
     }
-  }, [segment, setMask])
+  }, [warmup, segment, setMask])
 
   // Background removal is intentionally opt-in. Users who only need
   // to crop or arrange a print layout should not pay the model
@@ -199,7 +206,6 @@ export function StudioWorkspace() {
       <div className="space-y-4">
         <UploadDropzone analyticsSurface="studio" />
         <p className="text-center text-sm text-[var(--color-text-weak)]">{t('empty.subtitle')}</p>
-        <SegmentationFeedback />
       </div>
     )
   }
@@ -340,7 +346,7 @@ export function StudioWorkspace() {
         <div className="space-y-4 md:hidden">{fileInfo}</div>
       </div>
 
-      <SegmentationFeedback />
+      <SegmentationFeedback state={state} progress={progress} error={error} backend={backend} />
 
       <StudioBottomTabs onSelect={openMobileSheet} />
 

@@ -110,6 +110,7 @@ export function useSegmentation(options: UseSegmentationOptions = {}): UseSegmen
       return
     }
     setState('loading-model')
+    setProgress(null)
     setError(null)
     initRef.current = client.init({
       onProgress: (p) => setProgress(p),
@@ -123,6 +124,8 @@ export function useSegmentation(options: UseSegmentationOptions = {}): UseSegmen
       initRef.current = null
       setError(err as ClientError)
       setState('error')
+      // The loader already exhausted its retries. Don't enqueue another load via segment.
+      throw err
     }
   }, [])
 
